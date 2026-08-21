@@ -24,6 +24,13 @@ export default function Dashboard() {
   // Core data fetcher
   const fetchDashboardData = useCallback(async () => {
     try {
+      // Sync token from URL query if opened from extension
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlToken = urlParams.get('token');
+      if (urlToken) {
+        localStorage.setItem('focuslens_token', urlToken);
+      }
+
       setIsRefreshing(true);
       const [summaryRes, timelineRes] = await Promise.all([
         api.get('/api/activity/summary/current'),

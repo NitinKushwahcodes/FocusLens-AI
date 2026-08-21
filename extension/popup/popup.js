@@ -229,9 +229,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateTrackingStatusUI(enabled);
   });
 
-  // 6. Open Dashboard
-  openDashboardBtn.addEventListener('click', () => {
-    chrome.tabs.create({ url: dashboardUrl });
+  // 6. Open Dashboard (Seamless auth handoff & cache busting)
+  openDashboardBtn.addEventListener('click', async () => {
+    const baseUrl = storage.dashboardUrl || DEFAULT_DASHBOARD_URL;
+    const targetUrl = storage.token 
+      ? `${baseUrl}/dashboard?token=${encodeURIComponent(storage.token)}&t=${Date.now()}`
+      : `${baseUrl}/dashboard?t=${Date.now()}`;
+
+    try {
+      // Find if dashboard tab is already open
+      const tabs = await chrome.tabs.query({ url: `${baseUrl}/*` });
+      if (tabs && tabs.length > 0) {
+        // Hard-navigate the existing tab to bust cache and apply updates
+        await chrome.tabs.update(tabs[0].id, { url: targetUrl, active: true });
+        if (tabs[0].windowId) {
+          chrome.windows.update(tabs[0].windowId, { focused: true });
+        }
+      } else {
+        chrome.tabs.create({ url: targetUrl });
+      }
+    } catch (e) {
+      chrome.tabs.create({ url: targetUrl });
+    }
   });
 
   // 7. Logout
