@@ -31,13 +31,14 @@ export default function Dashboard() {
       }
 
       setIsRefreshing(true);
-      const [summaryRes, timelineRes] = await Promise.all([
+      const [summaryRes, logsRes] = await Promise.all([
         api.get('/api/activity/summary/current'),
-        api.get('/api/activity/timeline'),
+        api.get('/api/activity/logs?page=0&size=100'),
       ]);
 
       setSummary(summaryRes.data);
-      setTimeline(timelineRes.data);
+      const logs = logsRes.data?.content || (Array.isArray(logsRes.data) ? logsRes.data : []);
+      setTimeline(logs);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Failed to load dashboard data:', err);

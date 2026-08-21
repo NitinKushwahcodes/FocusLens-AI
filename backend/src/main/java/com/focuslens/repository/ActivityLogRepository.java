@@ -20,6 +20,8 @@ public interface ActivityLogRepository extends JpaRepository<ActivityLog, Long> 
 
     List<ActivityLog> findByUserAndCycleStartAtOrderByRecordedAtAsc(User user, Instant cycleStartAt);
 
+    List<ActivityLog> findByUserAndCycleStartAtOrderByRecordedAtDesc(User user, Instant cycleStartAt);
+
     Page<ActivityLog> findByUser(User user, Pageable pageable);
 
     Page<ActivityLog> findByUserAndCycleStartAt(User user, Instant cycleStartAt, Pageable pageable);

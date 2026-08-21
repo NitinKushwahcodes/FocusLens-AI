@@ -33,7 +33,7 @@ export default function ActivityTimeline({ items = [], onSelectScreenshot, apiBa
           <h3 className="font-bold text-text-primary text-base">Activity Timeline (Rolling Cycle)</h3>
         </div>
         <span className="text-xs text-text-secondary font-medium">
-          {items.length} captures recorded
+          {items.length >= 100 ? 'Showing latest 100 captures' : `${items.length} captures recorded`}
         </span>
       </div>
 

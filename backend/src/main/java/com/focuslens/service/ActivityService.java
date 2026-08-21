@@ -128,11 +128,12 @@ public class ActivityService {
 
     @Transactional(readOnly = true)
     public PageResponse<ActivityLogResponse> getLogs(User user, Instant cycleStartAt, Category category, Pageable pageable) {
+        Instant effectiveCycleStart = cycleStartAt != null ? cycleStartAt : dailyCycleService.getCurrentCycleStart(user);
         Page<ActivityLog> page;
-        if (cycleStartAt != null && category != null) {
-            page = activityLogRepository.findByUserAndCycleStartAtAndCategory(user, cycleStartAt, category, pageable);
-        } else if (cycleStartAt != null) {
-            page = activityLogRepository.findByUserAndCycleStartAt(user, cycleStartAt, pageable);
+        if (effectiveCycleStart != null && category != null) {
+            page = activityLogRepository.findByUserAndCycleStartAtAndCategory(user, effectiveCycleStart, category, pageable);
+        } else if (effectiveCycleStart != null) {
+            page = activityLogRepository.findByUserAndCycleStartAt(user, effectiveCycleStart, pageable);
         } else if (category != null) {
             page = activityLogRepository.findByUserAndCategory(user, category, pageable);
         } else {
@@ -149,8 +150,8 @@ public class ActivityService {
     @Transactional(readOnly = true)
     public List<ActivityLogResponse> getTimeline(User user, Instant cycleStartAt) {
         Instant effectiveCycleStart = cycleStartAt != null ? cycleStartAt : dailyCycleService.getCurrentCycleStart(user);
-        List<ActivityLog> logs = activityLogRepository.findByUserAndCycleStartAtOrderByRecordedAtAsc(user, effectiveCycleStart);
-        return logs.stream().map(this::toResponse).collect(Collectors.toList());
+        List<ActivityLog> logs = activityLogRepository.findByUserAndCycleStartAtOrderByRecordedAtDesc(user, effectiveCycleStart);
+        return logs.stream().limit(100).map(this::toResponse).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
