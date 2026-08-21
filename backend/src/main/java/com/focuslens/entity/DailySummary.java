@@ -2,6 +2,8 @@ package com.focuslens.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,6 +29,9 @@ public class DailySummary {
 
     @Column(name = "cycle_end_at", nullable = false)
     private Instant cycleEndAt;
+
+    @Column(name = "summary_date")
+    private LocalDate summaryDate;
 
     @Column(name = "total_active_minutes", nullable = false)
     private Integer totalActiveMinutes = 0;
@@ -57,6 +62,14 @@ public class DailySummary {
     public DailySummary() {
     }
 
+    @PrePersist
+    @PreUpdate
+    public void ensureSummaryDate() {
+        if (this.summaryDate == null && this.cycleStartAt != null) {
+            this.summaryDate = this.cycleStartAt.atZone(ZoneOffset.UTC).toLocalDate();
+        }
+    }
+
     public Long getId() {
         return id;
     }
@@ -79,6 +92,9 @@ public class DailySummary {
 
     public void setCycleStartAt(Instant cycleStartAt) {
         this.cycleStartAt = cycleStartAt;
+        if (cycleStartAt != null) {
+            this.summaryDate = cycleStartAt.atZone(ZoneOffset.UTC).toLocalDate();
+        }
     }
 
     public Instant getCycleEndAt() {
@@ -87,6 +103,14 @@ public class DailySummary {
 
     public void setCycleEndAt(Instant cycleEndAt) {
         this.cycleEndAt = cycleEndAt;
+    }
+
+    public LocalDate getSummaryDate() {
+        return summaryDate;
+    }
+
+    public void setSummaryDate(LocalDate summaryDate) {
+        this.summaryDate = summaryDate;
     }
 
     public Integer getTotalActiveMinutes() {
