@@ -17,9 +17,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedScreenshot, setSelectedScreenshot] = useState(null);
-  const [lastUpdated, setLastUpdated] = useState(new Date());
-
-  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/c\/?$/, '').replace(/\/$/, '');
 
   // Core data fetcher
   const fetchDashboardData = useCallback(async () => {

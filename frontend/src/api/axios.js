@@ -1,6 +1,33 @@
 // FocusLens API Client - Native Fetch with Dual-Auth & Auto Bearer Token
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+function getValidBaseUrl() {
+  const raw = import.meta.env.VITE_API_BASE_URL;
+  if (!raw || typeof raw !== 'string') {
+    return 'http://localhost:8080';
+  }
+
+  const trimmed = raw.trim();
+  // Handle accidental "localhost:8080c" or similar malformed port strings
+  if (trimmed.includes('localhost') || trimmed.includes('127.0.0.1')) {
+    const match = trimmed.match(/https?:\/\/(localhost|127\.0\.0\.1)(?::(\d+))?/i);
+    if (match) {
+      const host = match[1];
+      const port = match[2] || '8080';
+      return `http://${host}:${port}`;
+    }
+    return 'http://localhost:8080';
+  }
+
+  // Handle production URLs (e.g. https://focuslens-backend.onrender.com)
+  try {
+    const url = new URL(trimmed);
+    return url.origin;
+  } catch (e) {
+    return 'http://localhost:8080';
+  }
+}
+
+const API_BASE_URL = getValidBaseUrl();
 
 async function request(method, path, body = null, customHeaders = {}) {
   const token = localStorage.getItem('focuslens_token');
