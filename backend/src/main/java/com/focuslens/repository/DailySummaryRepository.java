@@ -4,9 +4,11 @@ import com.focuslens.entity.DailySummary;
 import com.focuslens.entity.User;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -26,4 +28,11 @@ public interface DailySummaryRepository extends JpaRepository<DailySummary, Long
     List<DailySummary> findByIsCompleteFalseAndCycleEndAtLessThanEqual(Instant now);
 
     void deleteByUser(User user);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM DailySummary d WHERE d.cycleStartAt < :cutoff")
+    int deleteByCycleStartAtBefore(@Param("cutoff") Instant cutoff);
+
+    long countByCycleStartAtBefore(Instant cutoff);
 }

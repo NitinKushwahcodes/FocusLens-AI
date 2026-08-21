@@ -54,7 +54,7 @@ export default function ScreenshotViewer({ item, onClose, apiBaseUrl = 'http://l
             ) : (
               <div className="text-gray-400 text-sm flex flex-col items-center gap-2 py-12">
                 <ShieldAlert size={28} />
-                <span>No screenshot stored for this capture</span>
+                <span>Screenshot no longer available</span>
               </div>
             )}
           </div>
