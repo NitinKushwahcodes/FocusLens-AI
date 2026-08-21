@@ -1,8 +1,12 @@
 import axios from 'axios';
 
+// Use environment variable if specified (production), otherwise use relative path with Vite proxy
+const baseURL = import.meta.env.VITE_API_BASE_URL || '';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+  baseURL: baseURL,
   withCredentials: true,
+  withXSRFToken: false, // Prevents Axios internal isURLSameOrigin URL constructor crashes
   headers: {
     'Content-Type': 'application/json',
   },
