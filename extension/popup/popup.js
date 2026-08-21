@@ -4,25 +4,43 @@ const DEFAULT_API_BASE_URL = 'http://localhost:8080';
 const DEFAULT_DASHBOARD_URL = 'http://localhost:5173';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // Elements
+  // Sections
   const consentSection = document.getElementById('consentSection');
   const authSection = document.getElementById('authSection');
   const mainSection = document.getElementById('mainSection');
 
+  // Sub-views in Auth
+  const loginView = document.getElementById('loginView');
+  const signupView = document.getElementById('signupView');
+  const showSignupBtn = document.getElementById('showSignupBtn');
+  const showLoginBtn = document.getElementById('showLoginBtn');
+
+  // Buttons & Controls
   const giveConsentBtn = document.getElementById('giveConsentBtn');
   const trackingToggle = document.getElementById('trackingToggle');
   const trackingStatusText = document.getElementById('trackingStatusText');
   const statusIndicator = document.getElementById('statusIndicator');
 
+  // Main View Metrics
   const activeMinutesVal = document.getElementById('activeMinutesVal');
   const productivityScoreVal = document.getElementById('productivityScoreVal');
   const cycleWindowText = document.getElementById('cycleWindowText');
 
-  const authEmail = document.getElementById('authEmail');
-  const authPassword = document.getElementById('authPassword');
+  // Login Form Elements
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
   const loginBtn = document.getElementById('loginBtn');
+
+  // Signup Form Elements
+  const signupUsername = document.getElementById('signupUsername');
+  const signupEmail = document.getElementById('signupEmail');
+  const signupPassword = document.getElementById('signupPassword');
+  const signupBtn = document.getElementById('signupBtn');
+
+  // Common Error Container
   const authError = document.getElementById('authError');
 
+  // Action Buttons
   const openDashboardBtn = document.getElementById('openDashboardBtn');
   const logoutBtn = document.getElementById('logoutBtn');
 
@@ -41,13 +59,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // View state router
   function renderView() {
+    hideAuthError();
     consentSection.classList.add('hidden');
     authSection.classList.add('hidden');
     mainSection.classList.add('hidden');
 
     if (!storage.consentGiven) {
       consentSection.classList.remove('hidden');
-      statusIndicator.textContent = 'Setup';
+      statusIndicator.textContent = 'Welcome';
       statusIndicator.className = 'status-badge status-offline';
       return;
     }
@@ -87,13 +106,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderView();
   });
 
-  // 2. Auth Handler
+  // 2. Auth Sub-view Switchers
+  showSignupBtn.addEventListener('click', () => {
+    hideAuthError();
+    loginView.classList.add('hidden');
+    signupView.classList.remove('hidden');
+    statusIndicator.textContent = 'Sign Up';
+  });
+
+  showLoginBtn.addEventListener('click', () => {
+    hideAuthError();
+    signupView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    statusIndicator.textContent = 'Sign In';
+  });
+
+  // 3. Login Handler
   loginBtn.addEventListener('click', async () => {
-    const email = authEmail.value.trim();
-    const password = authPassword.value.trim();
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value.trim();
 
     if (!email || !password) {
-      showAuthError('Please enter email and password');
+      showAuthError('Please enter email/username and password');
       return;
     }
 
@@ -111,7 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = await resp.json();
 
       if (!resp.ok) {
-        throw new Error(data.message || 'Login failed');
+        throw new Error(data.message || 'Invalid credentials');
       }
 
       storage.token = data.token;
@@ -133,7 +167,61 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // 3. Tracking Toggle
+  // 4. Signup Handler (Registers user and automatically signs in)
+  signupBtn.addEventListener('click', async () => {
+    const username = signupUsername.value.trim();
+    const email = signupEmail.value.trim();
+    const password = signupPassword.value.trim();
+
+    if (!username || !email || !password) {
+      showAuthError('Please fill in all fields');
+      return;
+    }
+
+    if (password.length < 6) {
+      showAuthError('Password must be at least 6 characters');
+      return;
+    }
+
+    signupBtn.disabled = true;
+    signupBtn.textContent = 'Creating account...';
+    hideAuthError();
+
+    try {
+      const resp = await fetch(`${apiBaseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        throw new Error(data.message || 'Account creation failed');
+      }
+
+      // Immediately store token & user info and mark tracking enabled
+      storage.token = data.token;
+      storage.user = { id: data.id, username: data.username, email: data.email };
+      storage.trackingEnabled = true;
+
+      await chrome.storage.local.set({
+        token: data.token,
+        user: storage.user,
+        trackingEnabled: true
+      });
+
+      // Direct transition to main tracking view
+      renderView();
+    } catch (err) {
+      showAuthError(err.message || 'Unable to connect to server');
+    } finally {
+      signupBtn.disabled = false;
+      signupBtn.textContent = 'Create Account';
+    }
+  });
+
+  // 5. Tracking Toggle
   trackingToggle.addEventListener('change', async (e) => {
     const enabled = e.target.checked;
     storage.trackingEnabled = enabled;
@@ -141,12 +229,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateTrackingStatusUI(enabled);
   });
 
-  // 4. Open Dashboard
+  // 6. Open Dashboard
   openDashboardBtn.addEventListener('click', () => {
     chrome.tabs.create({ url: dashboardUrl });
   });
 
-  // 5. Logout
+  // 7. Logout
   logoutBtn.addEventListener('click', async () => {
     await chrome.storage.local.remove(['token', 'user']);
     storage.token = null;
@@ -169,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       if (resp.status === 401) {
-        // Token expired
+        // Token expired or invalid
         await chrome.storage.local.remove(['token', 'user']);
         storage.token = null;
         renderView();
@@ -199,6 +287,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function hideAuthError() {
+    authError.textContent = '';
     authError.classList.add('hidden');
   }
 

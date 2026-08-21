@@ -83,14 +83,9 @@ export default function Dashboard() {
               </svg>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-text-primary">
-                  FocusLens AI
-                </h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200">
-                  v3.0 Live
-                </span>
-              </div>
+              <h1 className="text-lg font-bold tracking-tight text-text-primary">
+                FocusLens AI
+              </h1>
               <p className="text-[11px] text-text-secondary hidden sm:block">
                 See what you actually did today
               </p>
@@ -186,7 +181,14 @@ export default function Dashboard() {
 
       {/* Footer */}
       <footer className="border-t border-border bg-surface py-4 text-center text-xs text-text-secondary">
-        <p>FocusLens AI v3 • Nitin Kushwah (DA379, IIT Guwahati) • Vision-Powered Hybrid Screen Time Tracking</p>
+        <a
+          href="https://www.linkedin.com/in/nitin-kushwah-iitg/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-text-primary transition-colors"
+        >
+          Nitin Kushwah
+        </a>
       </footer>
     </div>
   );
