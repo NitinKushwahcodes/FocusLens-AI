@@ -24,6 +24,10 @@
 Thumbs.db
 *.log
 
+# Archives & Scratch
+*.zip
+scratch/
+
 # Keep examples
 !.env.example
 !**/.env.example
