@@ -1,0 +1,29 @@
+# Dependencies & Builds
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+
+# Secrets & Local Environment Configs
+**/.env
+.env
+*.env.local
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+*.log
+
+# Keep examples
+!.env.example
+!**/.env.example
