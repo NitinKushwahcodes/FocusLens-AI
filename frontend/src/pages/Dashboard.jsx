@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedScreenshot, setSelectedScreenshot] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
   const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
   const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || (isLocalHost ? 'http://localhost:8080' : 'https://focuslens-ai.onrender.com')).replace(/c\/?$/, '').replace(/\/$/, '');
 

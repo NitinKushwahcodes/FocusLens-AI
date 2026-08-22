@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 
-// Synchronous token sync helper (executes BEFORE route mount & render)
+// Token sync helper: Extracts ?token=... from URL and saves to localStorage synchronously
 function syncUrlToken() {
   try {
     if (typeof window !== 'undefined' && window.location.search) {
@@ -23,11 +23,14 @@ function syncUrlToken() {
   }
 }
 
-// Execute synchronously before component tree mounts
+// Execute synchronously on module load before React component tree mounts
 syncUrlToken();
 
 function TokenSyncHandler({ children }) {
-  syncUrlToken();
+  useLayoutEffect(() => {
+    syncUrlToken();
+  }, []);
+
   return children;
 }
 
