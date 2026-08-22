@@ -7,7 +7,7 @@ FocusLens AI is an intelligent screen-time and activity tracking platform that c
 ## 🚀 Get Started
 
 - 📊 **Live Web Dashboard:** [https://focus-lens-ai.vercel.app](https://focus-lens-ai.vercel.app)
-- 📦 **Download Chrome Extension:** [Download link — see Releases]
+- 📦 **Download Chrome Extension:** [FocusLens Chrome Extension v1.0.0 (Zip)](https://github.com/NitinKushwahcodes/FocusLens-AI/releases/download/v1.0.0/focuslens-extension.zip)
 
 ### Extension Installation Instructions
 
