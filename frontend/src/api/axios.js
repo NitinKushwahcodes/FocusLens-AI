@@ -2,28 +2,35 @@
 
 function getValidBaseUrl() {
   const raw = import.meta.env.VITE_API_BASE_URL;
-  if (!raw || typeof raw !== 'string') {
-    return 'http://localhost:8080';
+  const isLocalHost = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  const defaultProductionUrl = 'https://focuslens-ai.onrender.com';
+  const defaultLocalUrl = 'http://localhost:8080';
+
+  if (!raw || typeof raw !== 'string' || raw.trim().length === 0) {
+    return isLocalHost ? defaultLocalUrl : defaultProductionUrl;
   }
 
   const trimmed = raw.trim();
-  // Handle accidental "localhost:8080c" or similar malformed port strings
   if (trimmed.includes('localhost') || trimmed.includes('127.0.0.1')) {
+    if (!isLocalHost) {
+      return defaultProductionUrl;
+    }
     const match = trimmed.match(/https?:\/\/(localhost|127\.0\.0\.1)(?::(\d+))?/i);
     if (match) {
       const host = match[1];
       const port = match[2] || '8080';
       return `http://${host}:${port}`;
     }
-    return 'http://localhost:8080';
+    return defaultLocalUrl;
   }
 
-  // Handle production URLs (e.g. https://focuslens-backend.onrender.com)
   try {
     const url = new URL(trimmed);
     return url.origin;
   } catch (e) {
-    return 'http://localhost:8080';
+    return isLocalHost ? defaultLocalUrl : defaultProductionUrl;
   }
 }
 

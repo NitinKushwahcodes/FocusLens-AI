@@ -30,6 +30,17 @@ const SENSITIVE_PATTERNS = [
 let lastCaptureTimeByUrl = new Map();
 let isCapturing = false;
 
+console.log('[FocusLens SW] Background service worker active. Target API:', DEFAULT_API_BASE_URL);
+
+// Ensure periodic capture alarm exists on SW startup
+chrome.alarms.get('focuslens_periodic_capture', (alarm) => {
+  if (!alarm) {
+    chrome.alarms.create('focuslens_periodic_capture', {
+      periodInMinutes: ALARM_INTERVAL_MINUTES
+    });
+  }
+});
+
 // Initialize on install / startup
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.local.get(['trackingEnabled', 'apiBaseUrl', 'consentGiven'], (res) => {
@@ -44,7 +55,6 @@ chrome.runtime.onInstalled.addListener(() => {
     }
   });
 
-  // Setup periodic alarm
   chrome.alarms.create('focuslens_periodic_capture', {
     periodInMinutes: ALARM_INTERVAL_MINUTES
   });

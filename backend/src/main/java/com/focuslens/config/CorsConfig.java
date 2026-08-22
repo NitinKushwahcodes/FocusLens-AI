@@ -16,14 +16,8 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // Allowed origins: localhost dev servers, vercel deployments, render backend, chrome extensions
-        configuration.setAllowedOriginPatterns(Arrays.asList(
-                "http://localhost:[*]",
-                "http://127.0.0.1:[*]",
-                "https://*.vercel.app",
-                "https://*.onrender.com",
-                "chrome-extension://*"
-        ));
+        // Allowed origins: wildcard pattern allows Vercel deployments, Chrome Extensions, and local dev
+        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
         
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList(
