@@ -1,7 +1,7 @@
 // FocusLens AI Extension Popup Logic
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8080';
-const DEFAULT_DASHBOARD_URL = 'http://localhost:5173';
+const DEFAULT_API_BASE_URL = 'https://focuslens-ai.onrender.com';
+const DEFAULT_DASHBOARD_URL = 'https://focus-lens-ai.vercel.app';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Sections
@@ -54,8 +54,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     'dashboardUrl'
   ]);
 
-  const apiBaseUrl = storage.apiBaseUrl || DEFAULT_API_BASE_URL;
-  const dashboardUrl = storage.dashboardUrl || DEFAULT_DASHBOARD_URL;
+  let apiBaseUrl = storage.apiBaseUrl || DEFAULT_API_BASE_URL;
+  if (apiBaseUrl.includes('localhost') || apiBaseUrl.includes('127.0.0.1')) {
+    apiBaseUrl = DEFAULT_API_BASE_URL;
+  }
+  let dashboardUrl = storage.dashboardUrl || DEFAULT_DASHBOARD_URL;
+  if (dashboardUrl.includes('localhost') || dashboardUrl.includes('127.0.0.1')) {
+    dashboardUrl = DEFAULT_DASHBOARD_URL;
+  }
 
   // View state router
   function renderView() {

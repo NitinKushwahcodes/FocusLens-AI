@@ -1,6 +1,6 @@
 // FocusLens AI Extension Background Service Worker (Manifest V3)
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8080';
+const DEFAULT_API_BASE_URL = 'https://focuslens-ai.onrender.com';
 const DEBOUNCE_INTERVAL_MS = 8000;
 const ALARM_INTERVAL_MINUTES = 0.33; // ~20 seconds
 
@@ -115,7 +115,12 @@ async function captureActiveTab(reason) {
         return;
       }
 
-      await sendCapturePayload(storage.apiBaseUrl || DEFAULT_API_BASE_URL, storage.token, {
+      let targetApiUrl = storage.apiBaseUrl || DEFAULT_API_BASE_URL;
+      if (targetApiUrl.includes('localhost') || targetApiUrl.includes('127.0.0.1')) {
+        targetApiUrl = DEFAULT_API_BASE_URL;
+      }
+
+      await sendCapturePayload(targetApiUrl, storage.token, {
         screenshotBase64: dataUrl,
         url: url,
         title: title,

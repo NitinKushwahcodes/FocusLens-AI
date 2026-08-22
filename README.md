@@ -1,159 +1,136 @@
-# FocusLens AI (v3.0) — See What You Actually Did Today
+# FocusLens AI
 
-> Intelligent browser screen-time and activity tracking powered by Gemini 1.5 Flash Vision AI, 5-signal extraction, deterministic combination scoring, and rolling 24-hour cycles.
-
-**Author:** Nitin Kushwah (BS Data Science & AI, IIT Guwahati, 2023–2027)  
-**Course:** DA379  
-**Repository:** FocusLens AI Full-Stack Platform
+FocusLens AI is an intelligent screen-time and activity tracking platform that combines Google Gemini Vision AI, 35+ domain overrides, and a deterministic rule engine to give you an honest picture of your daily productivity. Unlike traditional trackers that rely on simple URL keyword matching or uncalibrated AI score guessing, FocusLens AI captures visual context, extracts structured behavioral signals, and applies transparent scoring logic across rolling 24-hour cycles anchored to your actual work patterns.
 
 ---
 
-## 1. System Architecture
+## 🚀 Get Started
+
+- 📊 **Live Web Dashboard:** [https://focus-lens-ai.vercel.app](https://focus-lens-ai.vercel.app)
+- 📦 **Download Chrome Extension:** [Download link — see Releases]
+
+### Extension Installation Instructions
+
+1. Download `focuslens-extension.zip` from the link above and extract the contents to a local folder.
+2. Open Google Chrome and navigate to `chrome://extensions/`.
+3. Enable the **Developer mode** toggle in the top-right corner.
+4. Click **Load unpacked** and select the extracted `extension` folder.
+5. Click the FocusLens AI icon in your extension toolbar:
+   - Accept the privacy notice.
+   - Create a new account or log in with existing credentials.
+   - Toggle **Active Tracking** to **ON**.
+
+> [!NOTE]
+> Chrome will display a standard *"Developer mode extensions"* warning banner on startup or browser reload. This is expected behavior for unpacked Manifest V3 extensions loaded directly outside the Chrome Web Store.
+
+---
+
+## 🖼️ Dashboard Preview
+
+![FocusLens AI Dashboard](docs/dashboard_preview.png)
+*(Placeholder: To add a live preview screenshot, place your image at `docs/dashboard_preview.png`)*
+
+---
+
+## ✨ Features
+
+- 👁️ **5-Signal Vision AI Perception:** Google Gemini Vision AI analyzes screen captures to extract primary activity description, category classification, focused work state, passive consumption state, and confidence score.
+- ⚡ **Instant Domain Overrides:** 35+ pre-calibrated domains (e.g. GitHub, LeetCode, StackOverflow, YouTube, Docs) instantly bypass AI calls for zero-latency, deterministic categorization.
+- 🎯 **Deterministic Scoring Engine:** Combines domain overrides, category base scores (0–100), and passive penalties into consistent, repeatable productivity metrics.
+- 🔄 **Rolling 24-Hour Day Cycle:** Day cycles are anchored to your initial install timestamp (`tracking_started_at`), keeping late-night coding sessions intact rather than splitting at calendar midnight.
+- 🛡️ **Privacy & Blocklist Protection:** Banking portals, password managers, sensitive internal URLs, and incognito tabs are automatically detected and permanently skipped from capture.
+- 📊 **Live-Refreshing Light Dashboard:** Clean modern UI built with Vite, React 18, and Tailwind CSS featuring 30-second live polling, category breakdown donut charts, domain tracking, and top-100 newest-first timeline feed.
+- 🧹 **Automated Data Retention Cleanups:** Scheduled background cleanup jobs automatically purge expired raw screenshots after 48 hours and archive daily summaries after 15 days.
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technologies |
+|---|---|
+| **Chrome Extension** | Manifest V3, Vanilla JavaScript, Chrome Alarms & Idle APIs, Storage API |
+| **Backend API** | Java 17, Spring Boot 3.3.2, Spring Data JPA, Spring Security, JJWT, Maven |
+| **Database** | MySQL 8 (Aiven Cloud with SSL), H2 (Local Dev / Automated Tests) |
+| **AI Perception** | Google Gemini Vision AI (`gemini-flash-latest`), Multi-Key Sliding-Window Queue |
+| **Frontend App** | React 18, Vite, Tailwind CSS (Light Mode), Recharts, Lucide Icons |
+| **Cloud Hosting** | Render (Backend Container), Vercel (Frontend SPA) |
+
+---
+
+## 🏗️ Architecture & AI Signal Pipeline
 
 ```
-                                  +---------------------------------------+
-                                  |     Chrome Extension (Manifest V3)    |
-                                  |  - background.js (Tab & Alarm Events) |
-                                  |  - Privacy Blocklist + Debounce (8s)  |
-                                  |  - Popup UI & Bearer Auth in Storage  |
-                                  +---------------------------------------+
-                                                      |
-                                           POST /api/activity/capture
-                                                      |
-                                                      v
-+---------------------------------------------------------------------------------------------------+
-|                                  Spring Boot 3.3 Backend (Java 17/21)                             |
-|                                                                                                   |
-|  [Security & Dual-Auth Filter]                                                                    |
-|  - Bearer Token (Extension, 30 Days)  /  httpOnly Cookie (Web Dashboard, 24 Hours)                |
-|                                                                                                   |
-|  [Perception Layer]                                                                               |
-|  - GeminiVisionService (Multi-Key Rotation, Sliding-Window Rate Limiter 15 req/min, Fallbacks)   |
-|  - Extracts 5 signals: primary_activity, category, is_focused_work, is_passive_consumption, conf  |
-|                                                                                                   |
-|  [Arbitration Layer]                                                                              |
-|  - SignalCombiner (Deterministic resolution, confidence <40 fallback, passive downgrade)        |
-|                                                                                                   |
-|  [Scoring Layer]                                                                                  |
-|  - ScoreCalculator (35+ Verified Domain Override Rules + Category Base Scores 0-100)              |
-|                                                                                                   |
-|  [Rolling 24h Day Cycle Service]                                                                  |
-|  - Anchors "today" to user.tracking_started_at, computing (elapsed / 24h) cycles                 |
-|                                                                                                   |
-|  [Summary Rollup Service]                                                                         |
-|  - Real-time aggregations + Hourly scheduled sweep for completed cycle archiving                 |
-+---------------------------------------------------------------------------------------------------+
-             |                                                                     |
-             v                                                                     v
-  +--------------------+                                                +--------------------+
-  |   Aiven MySQL 8    |                                                |   React Frontend   |
-  |  - users           |                                                |  - Light Theme     |
-  |  - screenshots     |                                                |  - usePolling 30s  |
-  |  - activity_logs   |                                                |  - Recharts Donut  |
-  |  - daily_summaries |                                                |  - Live Timeline   |
-  +--------------------+                                                +--------------------+
+[ Screen Capture / Active Tab ]
+               │
+               ▼
+   ┌───────────────────────┐
+   │  Privacy & Blocklist  │ (Skip Banking, Password Managers, Incognito)
+   └───────────┬───────────┘
+               │
+               ▼
+   ┌───────────────────────┐
+   │   Domain Overrides    │ (Hit 35+ known rules? Bypass Gemini AI)
+   └───────────┬───────────┘
+               │ (Fallback if unknown)
+               ▼
+   ┌───────────────────────┐
+   │ Gemini Vision Service │ (Extracts 5 structured JSON signals)
+   └───────────┬───────────┘
+               │
+               ▼
+   ┌───────────────────────┐
+   │    Signal Combiner    │ (Low confidence fallback & passive downgrade)
+   └───────────┬───────────┘
+               │
+               ▼
+   ┌───────────────────────┐
+   │   Score Calculator    │ (Deterministic 0-100 productivity score)
+   └───────────┬───────────┘
+               │
+               ▼
+ [ Aiven MySQL 8 ] ──► [ React Dashboard (30s Polling) ]
 ```
 
 ---
 
-## 2. Tech Stack
+## 💻 Run From Source
 
-| Layer | Technologies |
-|---|---|
-| **Extension** | Chrome Manifest V3, Vanilla JavaScript, Chrome Alarms & Idle APIs |
-| **Backend** | Java 17/21, Spring Boot 3.3.2, Spring Data JPA, Spring Security, JJWT, Maven |
-| **Database** | MySQL 8 (Aiven Cloud with SSL), H2 (Local Dev/Testing) |
-| **AI Vision** | Google Gemini 1.5 Flash Vision (Multi-Key Rotating Client) |
-| **Frontend** | React 18, Vite, Tailwind CSS (Light Theme tokens), Recharts, Lucide Icons |
-| **Deployment** | Backend on Render / Frontend on Vercel |
-
----
-
-## 3. Environment Variables
-
-### Backend Configuration (`backend/.env` or Render environment)
-
-| Variable | Description |
-|---|---|
-| `DB_HOST` | MySQL hostname (e.g. Aiven MySQL host) |
-| `DB_PORT` | MySQL port (e.g. `3306` or Aiven SSL port) |
-| `DB_NAME` | Database name (`defaultdb` or `focuslens`) |
-| `DB_USER` | Database username (`avnadmin` or `root`) |
-| `DB_PASSWORD` | Database password |
-| `JWT_SECRET` | 256-bit secret key for HMAC-SHA256 token signing |
-| `GEMINI_KEY_1` | Primary Google Gemini API key |
-| `GEMINI_KEY_2` | Secondary Gemini API key for rotation & fallback |
-| `GEMINI_KEY_3` | Tertiary Gemini API key for rotation & fallback |
-| `PORT` | Server port (default `8080`) |
-
-### Frontend Configuration (`frontend/.env` or Vercel environment)
-
-| Variable | Description |
-|---|---|
-| `VITE_API_BASE_URL` | Base URL of the backend API (e.g. `http://localhost:8080` or Render URL) |
-
----
-
-## 4. Setup & Running Locally
-
-### 4.1 Prerequisites
+### 1. Prerequisites
 - **Java 17+** and **Maven 3.8+**
 - **Node.js 18+** and **npm**
 - **Google Chrome** browser
 
-### 4.2 Run Backend
+### 2. Run Backend
 ```bash
 cd backend
-mvn clean install -DskipTests
+mvn clean package -DskipTests
 mvn spring-boot:run
 ```
-The backend starts at `http://localhost:8080`. Health check: `http://localhost:8080/health`.
+Backend will start at `http://localhost:8080`.
 
-### 4.3 Run Frontend Dashboard
+### 3. Run Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-The dashboard starts at `http://localhost:5173`.
+Frontend dashboard will start at `http://localhost:5173`.
 
-### 4.4 Load Chrome Extension
-1. Open Chrome and navigate to `chrome://extensions/`.
-2. Enable **Developer mode** (top right toggle).
-3. Click **Load unpacked** and select the `extension/` folder in this repository.
-4. Click the FocusLens extension icon in the toolbar, accept the privacy consent, and log in.
-
----
-
-## 5. Rolling 24-Hour Day Cycle Concept
-
-Traditional calendar daily metrics split user activity at midnight, artificially breaking late-night work sessions.  
-FocusLens AI anchors each user's day cycle to their exact `tracking_started_at` timestamp.
-- If a user starts tracking at **11:00 PM on Aug 20**, their active cycle runs continuously from **11:00 PM to 11:00 PM on Aug 21**.
-- The dashboard displays the open cycle range and updates live every 30 seconds via the `usePolling` hook.
+### 4. Load Extension
+1. Open `chrome://extensions/` in Chrome.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the `extension` folder.
 
 ---
 
-## 6. API Reference & Postman Collection
+## ⚠️ Known Limitations & Cloud Behavior
 
-The complete Postman collection is available at [`postman/FocusLens.postman_collection.json`](./postman/FocusLens.postman_collection.json).
-
-### Key Endpoints:
-- `POST /api/auth/register` — Register a new account
-- `POST /api/auth/login` — Login and receive JWT cookie & Bearer token
-- `POST /api/activity/capture` — Ingest screenshot & URL (Bearer auth)
-- `GET /api/activity/summary/current` — Current rolling 24h cycle summary
-- `GET /api/activity/timeline` — Chronological captures with thumbnails
-- `GET /api/activity/logs` — Paginated activity logs
-- `GET /api/activity/domains` — Top active domain analytics
-- `GET /api/activity/categories` — Category breakdown analytics
-- `GET /api/screenshots/{id}` — Raw JPEG screenshot stream
-- `DELETE /api/user/account` — Cascade delete user data
+1. **Render Free-Tier Cold Starts:** Render free services spin down after 15 minutes of inactivity. The very first request after sleeping may take 30–50 seconds while the container boots up.
+2. **Aiven MySQL Connections:** Aiven Cloud requires SSL. The connection string enforces `sslmode=require`.
+3. **Gemini API Rate Limits:** Google Gemini free tier enforces 15 requests/minute per key. FocusLens AI uses domain override short-circuiting and a multi-key sliding-window queue to stay well within limits.
 
 ---
 
-## 7. Known Limitations & Cloud Notes
+## 👤 Credits
 
-1. **Render Free-Tier Cold Starts:** Render spins down free web services after 15 minutes of inactivity. Initial startup can take ~30–50 seconds.
-2. **Aiven MySQL SSL:** Aiven requires SSL connections. Ensure `?useSSL=true&requireSSL=true` is present in the JDBC connection string.
-3. **Gemini Free-Tier Rate Limits:** Google Gemini free tier allows 15 requests/minute per key. FocusLens AI mitigates this using a domain-override bypass and a 3-key sliding-window rotation queue.
+Created by [Nitin Kushwah](https://www.linkedin.com/in/nitin-kushwah-iitg/).
