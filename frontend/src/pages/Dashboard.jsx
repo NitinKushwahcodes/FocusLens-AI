@@ -23,11 +23,23 @@ export default function Dashboard() {
   // Core data fetcher
   const fetchDashboardData = useCallback(async () => {
     try {
-      // Sync token from URL query if opened from extension
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlToken = urlParams.get('token');
-      if (urlToken) {
-        localStorage.setItem('focuslens_token', urlToken);
+      // Synchronously sync token from URL query if present
+      if (typeof window !== 'undefined' && window.location.search) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        if (urlToken) {
+          localStorage.setItem('focuslens_token', urlToken);
+          urlParams.delete('token');
+          urlParams.delete('t');
+          const cleanSearch = urlParams.toString() ? `?${urlParams.toString()}` : '';
+          window.history.replaceState({}, document.title, `${window.location.pathname}${cleanSearch}`);
+        }
+      }
+
+      const activeToken = localStorage.getItem('focuslens_token');
+      if (!activeToken) {
+        navigate('/login');
+        return;
       }
 
       setIsRefreshing(true);

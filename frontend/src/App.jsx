@@ -4,10 +4,10 @@ import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 
-// Auth sync helper to seamlessly accept token from Extension handoff
-function TokenSyncHandler({ children }) {
-  useEffect(() => {
-    try {
+// Synchronous token sync helper (executes BEFORE route mount & render)
+function syncUrlToken() {
+  try {
+    if (typeof window !== 'undefined' && window.location.search) {
       const params = new URLSearchParams(window.location.search);
       const token = params.get('token');
       if (token) {
@@ -17,11 +17,17 @@ function TokenSyncHandler({ children }) {
         const cleanSearch = params.toString() ? `?${params.toString()}` : '';
         window.history.replaceState({}, document.title, `${window.location.pathname}${cleanSearch}`);
       }
-    } catch (e) {
-      console.warn('Token sync error:', e);
     }
-  }, []);
+  } catch (e) {
+    console.warn('Token sync error:', e);
+  }
+}
 
+// Execute synchronously before component tree mounts
+syncUrlToken();
+
+function TokenSyncHandler({ children }) {
+  syncUrlToken();
   return children;
 }
 
