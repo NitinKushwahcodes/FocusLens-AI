@@ -8,7 +8,7 @@ import CategoryChart from '../components/CategoryChart';
 import DomainTracker from '../components/DomainTracker';
 import ActivityTimeline from '../components/ActivityTimeline';
 import ScreenshotViewer from '../components/ScreenshotViewer';
-import { LogOut, RefreshCw, Clock } from 'lucide-react';
+import { LogOut, RefreshCw, Clock, Calendar } from 'lucide-react';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -114,6 +114,15 @@ export default function Dashboard() {
 
           {/* Header Actions */}
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/history')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-alt transition-colors"
+              title="View Past Daily Cycle Summaries"
+            >
+              <Calendar size={14} />
+              <span>History</span>
+            </button>
+
             <button
               onClick={fetchDashboardData}
               disabled={isRefreshing}
